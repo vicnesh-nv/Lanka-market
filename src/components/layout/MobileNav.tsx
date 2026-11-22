@@ -29,8 +29,8 @@ export default function MobileNav({ loggedIn, userId, unreadMessages }: { logged
       <div className="mx-auto flex max-w-md items-end">
         <Link href="/" className={item(isActive("/"))} aria-current={isActive("/") ? "page" : undefined}><Home className="h-5 w-5" aria-hidden />Home</Link>
         <Link href="/browse" className={item(isActive("/browse"))} aria-current={isActive("/browse") ? "page" : undefined}><Search className="h-5 w-5" aria-hidden />Browse</Link>
-        <Link href="/listings/new" className="flex flex-1 flex-col items-center gap-0.5 pb-2 text-[11px] font-medium text-slate-700">
-          <span className="-mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--saffron)] text-[var(--ink)] shadow-md"><Plus className="h-6 w-6" aria-hidden /></span>
+        <Link href="/listings/new" className="flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-medium text-slate-700">
+          <span className="-mt-6 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--saffron)] text-[var(--ink)] shadow-md ring-4 ring-white"><Plus className="h-6 w-6" aria-hidden /></span>
           Sell
         </Link>
         {loggedIn && userId ? (
