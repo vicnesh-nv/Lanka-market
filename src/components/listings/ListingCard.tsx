@@ -36,19 +36,19 @@ export default async function ListingCard({ listing }: { listing: ListingCardDat
           ) : (
             <div className="flex h-full items-center justify-center text-slate-300"><ImageOff className="h-8 w-8" aria-label="No photo" /></div>
           )}
-          <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-medium">
+          <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-medium sm:px-2.5 sm:text-xs">
             {listing.condition === "brand_new" ? "Brand new" : "Used"}
           </span>
           {sold && <span className="absolute bottom-2 left-2 rounded-full bg-[var(--ink)] px-2.5 py-0.5 text-xs font-semibold text-white">Sold</span>}
-          {featured && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-[var(--saffron)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]"><Sparkles className="h-3 w-3" aria-hidden />Featured</span>}
+          {featured && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-[var(--saffron)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink)] sm:px-2.5 sm:text-xs"><Sparkles className="h-3 w-3" aria-hidden />Featured</span>}
         </div>
-        <div className="space-y-1 p-3.5">
-          <p className="font-display text-lg font-bold">
-            {formatLKR(listing.price)}
-            {listing.is_negotiable && !sold && <span className="ml-2 font-body text-xs font-medium text-[var(--tea)]">Negotiable</span>}
+        <div className="space-y-1 p-2.5 sm:p-3.5">
+          <p className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 font-display text-base font-bold sm:text-lg">
+            <span>{formatLKR(listing.price)}</span>
+            {listing.is_negotiable && !sold && <span className="font-body text-[11px] font-medium text-[var(--tea)] sm:text-xs">Negotiable</span>}
           </p>
-          <h3 className="line-clamp-2 text-[15px] leading-snug text-[var(--ink)]">{listing.title}</h3>
-          <p className="flex items-center gap-1 pt-1 text-xs text-slate-500">
+          <h3 className="line-clamp-2 text-sm leading-snug text-[var(--ink)] sm:text-[15px]">{listing.title}</h3>
+          <p className="flex items-center gap-1 pt-1 text-[11px] text-slate-500 sm:text-xs">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="truncate">{listing.city}, {listing.district} · {timeAgo(listing.created_at)}</span>
           </p>
@@ -65,7 +65,7 @@ export function ListingCardSkeleton() {
   return (
     <div className="animate-pulse overflow-hidden rounded-xl border border-[var(--line)] bg-white" aria-hidden>
       <div className="aspect-[4/3] bg-slate-100" />
-      <div className="space-y-2 p-3.5">
+      <div className="space-y-2 p-2.5 sm:p-3.5">
         <div className="h-5 w-1/2 rounded bg-slate-100" />
         <div className="h-4 w-full rounded bg-slate-100" />
         <div className="h-3 w-2/3 rounded bg-slate-100" />

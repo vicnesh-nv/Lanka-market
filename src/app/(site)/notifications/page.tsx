@@ -21,11 +21,11 @@ export default async function NotificationsPage() {
   const unread = items.filter((n) => !n.is_read).length;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:py-10">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="font-display text-3xl font-bold">Notifications</h1>
-        <div className="flex items-center gap-2">
-          <Link href="/settings/notifications" className="h-9 rounded-lg border border-[var(--line)] bg-white px-4 text-sm font-medium leading-9 hover:bg-slate-50">Settings</Link>
+        <div className="flex flex-wrap items-center gap-2 [&>button]:whitespace-nowrap [&>button]:shrink-0">
+          <Link href="/settings/notifications" className="inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-lg border border-[var(--line)] bg-white px-4 text-sm font-medium hover:bg-slate-50">Settings</Link>
           {unread > 0 && <MarkAllReadButton />}
         </div>
       </div>
