@@ -1,0 +1,5 @@
+/* Sinhala and Tamil need their own fonts, a little more line height, and no tight letter-spacing. */
+html[lang="si"] body { font-family: var(--font-sinhala), var(--font-body), system-ui, sans-serif; line-height: 1.7; }
+html[lang="ta"] body { font-family: var(--font-tamil), var(--font-body), system-ui, sans-serif; line-height: 1.7; }
+html[lang="si"] .font-display { font-family: var(--font-sinhala), system-ui, sans-serif; letter-spacing: 0; }
+html[lang="ta"] .font-display { font-family: var(--font-tamil), system-ui, sans-serif; letter-spacing: 0; }

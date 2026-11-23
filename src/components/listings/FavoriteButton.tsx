@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import { setFavorite } from "@/app/favorites/actions";
+import { useI18n } from "@/lib/i18n/client";
 
 export default function FavoriteButton({
   listingId, initial, loggedIn, variant = "icon",
 }: { listingId: string; initial: boolean; loggedIn: boolean; variant?: "icon" | "button" }) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const [fav, setFav] = useState(initial);
@@ -22,8 +24,8 @@ export default function FavoriteButton({
 
   if (!loggedIn) {
     return (
-      <Link href={`/login?next=${encodeURIComponent(pathname)}`} aria-label="Log in to save this listing" className={cls}>
-        {heart}{variant === "button" && "Save"}
+      <Link href={`/login?next=${encodeURIComponent(pathname)}`} aria-label={t("listing.loginToSave")} className={cls}>
+        {heart}{variant === "button" && t("listing.save")}
       </Link>
     );
   }
@@ -45,10 +47,10 @@ export default function FavoriteButton({
     <>
       <button
         type="button" onClick={toggle} aria-pressed={fav}
-        aria-label={variant === "icon" ? (fav ? "Remove from favorites" : "Save to favorites") : undefined}
+        aria-label={variant === "icon" ? (fav ? t("listing.removeFromFavorites") : t("listing.saveToFavorites")) : undefined}
         className={cls}
       >
-        {heart}{variant === "button" && (fav ? "Saved" : "Save")}
+        {heart}{variant === "button" && (fav ? t("listing.saved") : t("listing.save"))}
       </button>
       {error && <span role="alert" className="sr-only">{error}</span>}
     </>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { getI18n } from "@/lib/i18n/server";
+import { formatNumber } from "@/lib/i18n/format";
 import ListingCard, { type ListingCardData } from "@/components/listings/ListingCard";
 import EmptyState from "@/components/listings/EmptyState";
 import FilterToggle from "@/components/browse/FilterToggle";
@@ -9,8 +11,8 @@ import Pagination from "@/components/browse/Pagination";
 export const metadata = { title: "Browse listings · LankaMarket" };
 
 const PAGE_SIZE = 12;
-const SORTS = { newest: "Newest first", price_asc: "Price: low to high", price_desc: "Price: high to low" } as const;
-type SortKey = keyof typeof SORTS;
+const SORT_KEYS = { newest: "browse.sortNewest", price_asc: "browse.sortPriceAsc", price_desc: "browse.sortPriceDesc" } as const;
+type SortKey = keyof typeof SORT_KEYS;
 
 const pick = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const num = (s: string) => (s !== "" && Number.isFinite(Number(s)) && Number(s) >= 0 ? Number(s) : null);
@@ -21,6 +23,8 @@ const field =
   "w-full rounded-lg border border-[var(--line)] bg-white px-3 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tea)]";
 
 export default async function BrowsePage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const i18n = await getI18n();
+  const { t, tp, locale } = i18n;
   const sp = await searchParams;
   const q = pick(sp.q).trim().slice(0, 80);
   const category = pick(sp.category);
@@ -28,7 +32,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const condition = ["brand_new", "used"].includes(pick(sp.condition)) ? pick(sp.condition) : "";
   const min = num(pick(sp.min));
   const max = num(pick(sp.max));
-  const sort: SortKey = (pick(sp.sort) in SORTS ? pick(sp.sort) : "newest") as SortKey;
+  const sort: SortKey = (pick(sp.sort) in SORT_KEYS ? pick(sp.sort) : "newest") as SortKey;
   const page = Math.max(1, Math.floor(Number(pick(sp.page))) || 1);
   const words = q.split(/\s+/).map(cleanWord).filter(Boolean).slice(0, 5);
 
@@ -100,53 +104,53 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           <FilterToggle activeCount={activeCount}>
             <form action="/browse" role="search" className="space-y-4 rounded-xl border border-[var(--line)] bg-white p-4">
               <div>
-                <label htmlFor="f-q" className="mb-1 block text-sm font-medium">Search</label>
-                <input id="f-q" name="q" type="search" defaultValue={q} placeholder="Keywords" className={`${field} h-10`} />
+                <label htmlFor="f-q" className="mb-1 block text-sm font-medium">{t("browse.search")}</label>
+                <input id="f-q" name="q" type="search" defaultValue={q} placeholder={t("browse.keywords")} className={`${field} h-10`} />
               </div>
               <div>
-                <label htmlFor="f-cat" className="mb-1 block text-sm font-medium">Category</label>
+                <label htmlFor="f-cat" className="mb-1 block text-sm font-medium">{t("browse.category")}</label>
                 <select id="f-cat" name="category" defaultValue={selectedCat?.slug ?? ""} className={`${field} h-10`}>
-                  <option value="">All categories</option>
+                  <option value="">{t("browse.allCategories")}</option>
                   {topCats.map((c) => (
-                    <optgroup key={c.id} label={c.name}>
-                      <option value={c.slug}>All {c.name}</option>
-                      {cats?.filter((s) => s.parent_id === c.id).map((s) => <option key={s.id} value={s.slug}>{s.name}</option>)}
+                    <optgroup key={c.id} label={i18n.category(c)}>
+                      <option value={c.slug}>{t("browse.allIn", { name: i18n.category(c) })}</option>
+                      {cats?.filter((s) => s.parent_id === c.id).map((s) => <option key={s.id} value={s.slug}>{i18n.category(s)}</option>)}
                     </optgroup>
                   ))}
                 </select>
               </div>
               <div>
-                <label htmlFor="f-district" className="mb-1 block text-sm font-medium">District</label>
+                <label htmlFor="f-district" className="mb-1 block text-sm font-medium">{t("browse.district")}</label>
                 <select id="f-district" name="district" defaultValue={district} className={`${field} h-10`}>
-                  <option value="">All of Sri Lanka</option>
-                  {districts?.map((d) => <option key={d.name} value={d.name}>{d.name}</option>)}
+                  <option value="">{t("browse.allDistricts")}</option>
+                  {districts?.map((d) => <option key={d.name} value={d.name}>{i18n.district(d.name)}</option>)}
                 </select>
               </div>
               <fieldset>
-                <legend className="mb-1 text-sm font-medium">Price (LKR)</legend>
+                <legend className="mb-1 text-sm font-medium">{t("browse.price")}</legend>
                 <div className="flex items-center gap-2">
-                  <input name="min" type="number" min={0} inputMode="numeric" defaultValue={min ?? ""} placeholder="Min" aria-label="Minimum price" className={`${field} h-10`} />
+                  <input name="min" type="number" min={0} inputMode="numeric" defaultValue={min ?? ""} placeholder={t("browse.min")} aria-label={t("browse.minAria")} className={`${field} h-10`} />
                   <span aria-hidden>–</span>
-                  <input name="max" type="number" min={0} inputMode="numeric" defaultValue={max ?? ""} placeholder="Max" aria-label="Maximum price" className={`${field} h-10`} />
+                  <input name="max" type="number" min={0} inputMode="numeric" defaultValue={max ?? ""} placeholder={t("browse.max")} aria-label={t("browse.maxAria")} className={`${field} h-10`} />
                 </div>
               </fieldset>
               <div>
-                <label htmlFor="f-cond" className="mb-1 block text-sm font-medium">Condition</label>
+                <label htmlFor="f-cond" className="mb-1 block text-sm font-medium">{t("browse.condition")}</label>
                 <select id="f-cond" name="condition" defaultValue={condition} className={`${field} h-10`}>
-                  <option value="">Any</option>
-                  <option value="brand_new">Brand new</option>
-                  <option value="used">Used</option>
+                  <option value="">{t("browse.any")}</option>
+                  <option value="brand_new">{t("listing.brandNew")}</option>
+                  <option value="used">{t("listing.used")}</option>
                 </select>
               </div>
               <div>
-                <label htmlFor="f-sort" className="mb-1 block text-sm font-medium">Sort by</label>
+                <label htmlFor="f-sort" className="mb-1 block text-sm font-medium">{t("browse.sortBy")}</label>
                 <select id="f-sort" name="sort" defaultValue={sort} className={`${field} h-10`}>
-                  {Object.entries(SORTS).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+                  {(Object.keys(SORT_KEYS) as SortKey[]).map((k) => <option key={k} value={k}>{t(SORT_KEYS[k])}</option>)}
                 </select>
               </div>
               <div className="flex items-center gap-3 pt-1">
-                <button className="h-10 flex-1 rounded-lg bg-[var(--tea)] text-sm font-semibold text-white hover:bg-[var(--tea-dark)]">Apply</button>
-                <Link href="/browse" className="text-sm font-medium text-slate-600 hover:underline">Clear</Link>
+                <button className="h-10 flex-1 rounded-lg bg-[var(--tea)] text-sm font-semibold text-white hover:bg-[var(--tea-dark)]">{t("browse.apply")}</button>
+                <Link href="/browse" className="text-sm font-medium text-slate-600 hover:underline">{t("browse.clear")}</Link>
               </div>
             </form>
           </FilterToggle>
@@ -154,13 +158,13 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
         <section aria-live="polite">
           <h1 className="font-display text-2xl font-bold">
-            {q ? <>Results for &ldquo;{q}&rdquo;</> : selectedCat ? selectedCat.name : "All listings"}
+            {q ? t("browse.resultsFor", { q }) : selectedCat ? i18n.category(selectedCat) : t("browse.allListings")}
           </h1>
-          <p className="mb-5 mt-1 text-sm text-slate-600">{error && !outOfRange ? "" : `${total.toLocaleString("en-LK")} listing${total === 1 ? "" : "s"} found`}</p>
+          <p className="mb-5 mt-1 text-sm text-slate-600">{error && !outOfRange ? "" : tp("browse.found", total, { count: formatNumber(total, locale) })}</p>
 
           {showFeatured && (
             <section aria-labelledby="feat-h" className="mb-6">
-              <h2 id="feat-h" className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-slate-500"><Sparkles className="h-4 w-4 text-[var(--saffron)]" aria-hidden />Featured</h2>
+              <h2 id="feat-h" className="mb-3 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-slate-500"><Sparkles className="h-4 w-4 text-[var(--saffron)]" aria-hidden />{t("browse.featured")}</h2>
               <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                 {featured.map((l) => <li key={l.id}><ListingCard listing={l} /></li>)}
               </ul>
@@ -168,19 +172,19 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
           )}
 
           {error && !outOfRange ? (
-            <EmptyState title="Couldn't load listings" text="Something went wrong on our side. Refresh the page to try again." />
+            <EmptyState title={t("browse.errorTitle")} text={t("browse.errorText")} />
           ) : noMain ? (
             showFeatured ? null : (
               <EmptyState
-                title="No listings match"
-                text={activeCount || q ? "Try different keywords, widen the price range, or clear the filters." : "No one has listed anything yet. Be the first!"}
+                title={t("browse.noMatchTitle")}
+                text={activeCount || q ? t("browse.noMatchFiltered") : t("browse.noMatchEmpty")}
                 href={activeCount || q ? "/browse" : "/listings/new"}
-                cta={activeCount || q ? "Clear all filters" : "Sell an item"}
+                cta={activeCount || q ? t("browse.clearAll") : t("home.sellItem")}
               />
             )
           ) : (
             <>
-              {showFeatured && <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">All listings</h2>}
+              {showFeatured && <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">{t("browse.allListings")}</h2>}
               <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                 {(listings as ListingCardData[]).map((l) => <li key={l.id}><ListingCard listing={l} /></li>)}
               </ul>
