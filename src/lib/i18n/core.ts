@@ -26,8 +26,19 @@ export function createI18n(locale: Locale, messages: Messages) {
     return raw === undefined ? base : fill(raw, { count, ...params });
   }
   const district = (name: string) => (messages.districts as Record<string, string>)[name] ?? name;
-  const category = (c: { name: string; slug?: string | null }) => (c.slug && (messages.categories as Record<string, string>)[c.slug]) || c.name;
+  // Admin-entered names win; then the built-in translation by slug; then the English name.
+  const category = (c: { name: string; slug?: string | null; name_si?: string | null; name_ta?: string | null }) =>
+    (locale === "si" ? c.name_si : locale === "ta" ? c.name_ta : null) ||
+    (c.slug && (messages.categories as Record<string, string>)[c.slug]) ||
+    c.name;
+  // Messages that come back from the server (form errors etc.) are keys like "errors.emailInvalid".
+  // Anything that isn't a known key is shown exactly as it is.
+  const tr = (text: string | null | undefined): string => {
+    if (!text) return "";
+    const raw = lookup(text);
+    return raw === undefined ? text : raw;
+  };
 
-  return { locale, t, tp, district, category };
+  return { locale, t, tp, tr, district, category };
 }
 export type I18n = ReturnType<typeof createI18n>;

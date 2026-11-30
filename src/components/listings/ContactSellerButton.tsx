@@ -21,7 +21,7 @@ function Submit() {
 }
 
 export default function ContactSellerButton({ listingId, loggedIn, available }: { listingId: string; loggedIn: boolean; available: boolean }) {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
   const pathname = usePathname();
   const [state, action] = useActionState(startConversation, null);
 
@@ -32,7 +32,7 @@ export default function ContactSellerButton({ listingId, loggedIn, available }: 
     <form action={action} className="space-y-2">
       <input type="hidden" name="listing_id" value={listingId} />
       <Submit />
-      {state?.error && <p role="alert" className="text-sm text-[var(--danger)]">{state.error}</p>}
+      {state?.error && <p role="alert" className="text-sm text-[var(--danger)]">{tr(state.error)}</p>}
     </form>
   );
 }

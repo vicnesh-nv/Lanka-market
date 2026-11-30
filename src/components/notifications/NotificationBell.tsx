@@ -4,8 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n/client";
 
+// Shows the unread count and updates live when notifications arrive or are read (Supabase Realtime).
 export default function NotificationBell({ userId, initialCount }: { userId: string; initialCount: number }) {
+  const { t } = useI18n();
   const [count, setCount] = useState(initialCount);
   const [prevInitial, setPrevInitial] = useState(initialCount);
 
@@ -63,7 +66,7 @@ export default function NotificationBell({ userId, initialCount }: { userId: str
   return (
     <Link
       href="/notifications"
-      aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
+      aria-label={count > 0 ? t("notif.bellUnread", { count }) : t("notif.title")}
       className="relative rounded-full p-2 text-slate-600 hover:bg-slate-100"
     >
       <Bell className="h-5 w-5" aria-hidden />

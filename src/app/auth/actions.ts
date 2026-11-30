@@ -29,7 +29,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error || !data.user) return { error: "Email or password is incorrect." };
+  if (error || !data.user) return { error: "errors.loginFailed" };
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -38,7 +38,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     .single();
   if (profile?.is_suspended) {
     await supabase.auth.signOut();
-    return { error: "This account has been suspended. Contact support if you think this is a mistake." };
+    return { error: "errors.suspended" };
   }
 
   redirect(safeNext(formData.get("next")));
@@ -61,7 +61,7 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
 
   // With "Confirm email" turned on there is no session yet.
   if (!data.session) {
-    return { success: "Account created. Check your email and click the link to confirm your address." };
+    return { success: "auth.accountCreated" };
   }
   redirect("/");
 }
@@ -81,7 +81,7 @@ export async function requestPasswordReset(_prev: FormState, formData: FormData)
     redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password`,
   });
   // Same message whether or not the account exists, so emails can't be probed.
-  return { success: "If an account exists for that email, a reset link is on its way." };
+  return { success: "auth.resetSent" };
 }
 
 export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -92,7 +92,7 @@ export async function updatePassword(_prev: FormState, formData: FormData): Prom
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { error: "This reset link has expired. Request a new one." };
+  if (!user) return { error: "errors.resetExpired" };
 
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.message };

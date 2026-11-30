@@ -16,26 +16,26 @@ export async function saveListing(input: unknown, listingId?: string): Promise<S
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "Your session has expired. Log in again." };
+  if (!user) return { ok: false, error: "errors.sessionExpired" };
 
   // Category must be an active top-level category; subcategory must belong to it.
   const ids = [v.category_id, ...(v.subcategory_id ? [v.subcategory_id] : [])];
   const { data: cats } = await supabase.from("categories").select("id, parent_id, is_active").in("id", ids);
   const cat = cats?.find((c) => c.id === v.category_id);
   const sub = cats?.find((c) => c.id === v.subcategory_id);
-  if (!cat || cat.parent_id !== null || !cat.is_active) return { ok: false, fieldErrors: { category_id: ["Choose a valid category."] } };
+  if (!cat || cat.parent_id !== null || !cat.is_active) return { ok: false, fieldErrors: { category_id: ["errors.invalidCategory"] } };
   if (v.subcategory_id && (!sub || sub.parent_id !== v.category_id))
-    return { ok: false, fieldErrors: { subcategory_id: ["That subcategory doesn't belong to the chosen category."] } };
+    return { ok: false, fieldErrors: { subcategory_id: ["errors.subMismatch"] } };
 
   const query = listingId
     ? supabase.from("listings").update(v).eq("id", listingId).eq("seller_id", user.id)
     : supabase.from("listings").insert({ ...v, seller_id: user.id });
   const { data, error } = await query.select("id").single();
   if (error?.message.includes("rate_limit_exceeded")) {
-    return { ok: false, error: "You've reached today's limit for new listings. Please try again tomorrow." };
+    return { ok: false, error: "errors.listingLimit" };
   }
   if (error || !data) {
-    return { ok: false, error: listingId ? "Couldn't save changes. The listing may have been removed." : "Couldn't create the listing. Your account may be restricted." };
+    return { ok: false, error: listingId ? "errors.saveFailed" : "errors.createFailed" };
   }
 
   revalidatePath("/dashboard");
@@ -46,11 +46,11 @@ export async function saveListing(input: unknown, listingId?: string): Promise<S
 export async function setListingStatus(id: string, status: "active" | "sold"): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "Log in again." };
+  if (!user) return { ok: false, error: "errors.loginAgain" };
 
   const { data, error } = await supabase.from("listings").update({ status }).eq("id", id).eq("seller_id", user.id).select("id");
-  if (error?.message.includes("sold_item_reviewed")) return { ok: false, error: "This item already has a buyer review, so it can't be put back on sale. Create a new listing instead." };
-  if (error || !data?.length) return { ok: false, error: "Couldn't update this listing." };
+  if (error?.message.includes("sold_item_reviewed")) return { ok: false, error: "errors.cantRelist" };
+  if (error || !data?.length) return { ok: false, error: "errors.updateFailed" };
 
   revalidatePath("/dashboard");
   revalidatePath("/");
@@ -60,17 +60,17 @@ export async function setListingStatus(id: string, status: "active" | "sold"): P
 export async function deleteListing(id: string): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, error: "Log in again." };
+  if (!user) return { ok: false, error: "errors.loginAgain" };
 
   const { data: listing } = await supabase
     .from("listings").select("id, listing_images(storage_path)").eq("id", id).eq("seller_id", user.id).single();
-  if (!listing) return { ok: false, error: "Listing not found." };
+  if (!listing) return { ok: false, error: "errors.listingNotFound" };
 
   const paths = (listing.listing_images ?? []).map((i: { storage_path: string }) => i.storage_path);
   if (paths.length) await supabase.storage.from("listing-images").remove(paths);
 
   const { error } = await supabase.from("listings").delete().eq("id", id).eq("seller_id", user.id);
-  if (error) return { ok: false, error: "Couldn't delete this listing." };
+  if (error) return { ok: false, error: "errors.deleteFailed" };
 
   revalidatePath("/dashboard");
   revalidatePath("/");

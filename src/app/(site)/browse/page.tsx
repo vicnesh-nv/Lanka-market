@@ -38,7 +38,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
   const supabase = await createClient();
   const [{ data: cats }, { data: districts }, { data: slotSetting }] = await Promise.all([
-    supabase.from("categories").select("id, name, slug, parent_id").eq("is_active", true).order("sort_order"),
+    supabase.from("categories").select("*").eq("is_active", true).order("sort_order"),
     supabase.from("districts").select("name").order("name"),
     supabase.from("app_settings").select("value").eq("key", "search_featured_slots").maybeSingle(),
   ]);

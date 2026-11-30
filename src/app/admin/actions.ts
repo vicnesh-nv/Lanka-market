@@ -47,6 +47,8 @@ export async function resolveReport(reportId: string, action: "dismissed" | "rev
 // ---------- Categories ----------
 const categorySchema = z.object({
   name: z.string().trim().min(2, "Name needs at least 2 characters.").max(60, "Name is too long."),
+  name_si: z.string().trim().max(60, "Name is too long.").transform((v) => v || null).optional(),
+  name_ta: z.string().trim().max(60, "Name is too long.").transform((v) => v || null).optional(),
   sort_order: z.number("Enter a sort number.").int().min(0).max(999),
   parent_id: z.number().int().positive().nullable().optional(),
 });
@@ -58,7 +60,7 @@ export async function createCategory(input: unknown): Promise<Result> {
   if (!admin) return DENIED;
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
-  const { name, sort_order, parent_id } = parsed.data;
+  const { name, sort_order, parent_id, name_si, name_ta } = parsed.data;
 
   if (parent_id) {
     const { data: parent } = await admin.supabase.from("categories").select("parent_id").eq("id", parent_id).single();
@@ -68,7 +70,7 @@ export async function createCategory(input: unknown): Promise<Result> {
   const base = slugify(name);
   for (let attempt = 0; attempt < 3; attempt++) {
     const slug = attempt === 0 ? base : `${base}-${Math.random().toString(36).slice(2, 6)}`;
-    const { error } = await admin.supabase.from("categories").insert({ name, slug, sort_order, parent_id: parent_id ?? null });
+    const { error } = await admin.supabase.from("categories").insert({ name, slug, sort_order, parent_id: parent_id ?? null, name_si: name_si ?? null, name_ta: name_ta ?? null });
     if (!error) return { ok: true };
     if (error.code !== "23505") return { ok: false, error: "Couldn't create the category." };
   }
@@ -78,7 +80,7 @@ export async function createCategory(input: unknown): Promise<Result> {
 export async function updateCategory(id: number, input: unknown): Promise<Result> {
   const admin = await getAdmin();
   if (!admin) return DENIED;
-  const parsed = categorySchema.pick({ name: true, sort_order: true }).safeParse(input);
+  const parsed = categorySchema.pick({ name: true, name_si: true, name_ta: true, sort_order: true }).safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form." };
   const { error } = await admin.supabase.from("categories").update(parsed.data).eq("id", id);
   return error ? { ok: false, error: "Couldn't save changes." } : { ok: true };

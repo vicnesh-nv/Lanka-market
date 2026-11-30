@@ -12,12 +12,12 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
 
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { error: "Your session has expired. Log in again." };
+  if (!user) return { error: "errors.sessionExpired" };
 
   // RLS also guarantees users can only update their own row.
   const { error } = await supabase.from("profiles").update(parsed.data).eq("id", user.id);
-  if (error) return { error: "Couldn't save your profile. Try again." };
+  if (error) return { error: "errors.profileSaveFailed" };
 
   revalidatePath("/", "layout");
-  return { success: "Profile saved." };
+  return { success: "errors.profileSaved" };
 }

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Avatar from "@/components/layout/Avatar";
-import { timeAgo } from "@/lib/utils";
+import { timeAgo } from "@/lib/i18n/format";
+import { useI18n } from "@/lib/i18n/client";
 
 export type ConversationItem = {
   id: string;
@@ -17,6 +18,7 @@ export type ConversationItem = {
 };
 
 export default function ConversationLink({ c }: { c: ConversationItem }) {
+  const { t, locale } = useI18n();
   const pathname = usePathname();
   const router = useRouter();
   const active = pathname === `/messages/${c.id}`;
@@ -47,14 +49,17 @@ export default function ConversationLink({ c }: { c: ConversationItem }) {
       <Avatar name={c.otherName} url={c.otherAvatar} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <p className={`truncate ${unread ? "font-semibold" : "font-medium"}`}>{c.otherName || "LankaMarket user"}</p>
-          <span suppressHydrationWarning className="shrink-0 text-xs text-slate-500">{timeAgo(c.at)}</span>
+          <p className={`truncate ${unread ? "font-semibold" : "font-medium"}`}>{c.otherName || t("ui.userFallback")}</p>
+          <span suppressHydrationWarning className="shrink-0 text-xs text-slate-500">{timeAgo(c.at, locale)}</span>
         </div>
         {c.listingTitle && <p className="truncate text-xs text-[var(--tea)]">{c.listingTitle}</p>}
         <div className="flex items-center justify-between gap-2">
           <p className={`truncate text-sm ${unread ? "font-medium text-[var(--ink)]" : "text-slate-600"}`}>{c.preview}</p>
           {unread > 0 && (
-            <span className="min-w-5 shrink-0 rounded-full bg-[var(--tea)] px-1.5 text-center text-xs font-semibold leading-5 text-white" aria-label={`${unread} unread`}>
+            <span
+              className="min-w-5 shrink-0 rounded-full bg-[var(--tea)] px-1.5 text-center text-xs font-semibold leading-5 text-white"
+              aria-label={t("chat.unreadCount", { count: unread })}
+            >
               {unread}
             </span>
           )}

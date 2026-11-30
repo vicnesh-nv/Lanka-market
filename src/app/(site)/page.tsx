@@ -19,7 +19,7 @@ export default async function HomePage() {
   const { t } = i18n;
   const supabase = await createClient();
   const [{ data: categories }, { data: listings, error }] = await Promise.all([
-    supabase.from("categories").select("id, name, slug, icon").is("parent_id", null).eq("is_active", true).order("sort_order"),
+    supabase.from("categories").select("*").is("parent_id", null).eq("is_active", true).order("sort_order"),
     supabase
       .from("listings")
       .select("id, title, price, city, district, condition, is_negotiable, created_at, listing_images(storage_path, position)")

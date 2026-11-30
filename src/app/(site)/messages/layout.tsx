@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { firstOf } from "@/lib/messaging";
+import { getI18n } from "@/lib/i18n/server";
 import MessagesShell from "@/components/messages/MessagesShell";
 import ConversationLink, { type ConversationItem } from "@/components/messages/ConversationLink";
 import RefreshOnMessage from "@/components/messages/RefreshOnMessage";
@@ -8,6 +9,7 @@ import RefreshOnMessage from "@/components/messages/RefreshOnMessage";
 export const metadata = { title: "Messages · LankaMarket", robots: { index: false, follow: false } };
 
 export default async function MessagesLayout({ children }: { children: React.ReactNode }) {
+  const { t } = await getI18n();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/messages");
@@ -40,9 +42,9 @@ export default async function MessagesLayout({ children }: { children: React.Rea
 
   const list = (
     <>
-      <h1 className="font-display border-b border-[var(--line)] px-4 py-3.5 text-xl font-bold">Messages</h1>
+      <h1 className="font-display border-b border-[var(--line)] px-4 py-3.5 text-xl font-bold">{t("nav.messages")}</h1>
       {items.length === 0 ? (
-        <p className="px-4 py-10 text-center text-sm text-slate-600">No conversations yet. Open a listing and tap &ldquo;Message seller&rdquo; to start one.</p>
+        <p className="px-4 py-10 text-center text-sm text-slate-600">{t("chat.noConversations")}</p>
       ) : (
         <ul>{items.map((c) => <li key={c.id}><ConversationLink c={c} /></li>)}</ul>
       )}

@@ -54,7 +54,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
   if (!listing || listing.status === "removed") notFound();
 
   const [{ data: cats }, { data: seller }, viewer] = await Promise.all([
-    supabase.from("categories").select("id, name, slug").in("id", [listing.category_id, ...(listing.subcategory_id ? [listing.subcategory_id] : [])]),
+    supabase.from("categories").select("*").in("id", [listing.category_id, ...(listing.subcategory_id ? [listing.subcategory_id] : [])]),
     supabase.from("profiles").select("id, full_name, avatar_url, district, city, created_at").eq("id", listing.seller_id).single(),
     getViewerFavorites(),
   ]);
