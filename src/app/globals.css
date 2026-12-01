@@ -22,7 +22,6 @@ html {
 }
 
 body {
-  min-width: 320px;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
@@ -122,10 +121,14 @@ textarea {
 .hero-content {
   position: relative;
   z-index: 1;
+  width: 100%;
+  min-width: 0;
   max-width: 700px;
 }
 
 .hero-search {
+  width: 100%;
+  min-width: 0;
   max-width: 630px;
   padding: 6px;
   border: 1px solid rgb(255 255 255 / 58%);
@@ -383,6 +386,27 @@ textarea {
 
   .site-footer {
     padding-top: 26px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-content h1 {
+    font-size: clamp(1.85rem, 8.5vw, 2.4rem);
+  }
+
+  .hero-search {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .hero-search input,
+  .hero-search button {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .hero-search button {
+    justify-content: center;
   }
 }
 
