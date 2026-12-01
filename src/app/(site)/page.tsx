@@ -30,29 +30,42 @@ export default async function HomePage() {
 
   return (
     <main>
-      <section className="mx-auto max-w-6xl px-4 pb-6 pt-12 sm:pt-16">
-        <h1 className="font-display max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">
-          {t("home.heroTitle")}
-        </h1>
-        <form action="/browse" role="search" className="mt-6 flex max-w-xl gap-2">
-          <input
-            name="q" type="search" aria-label={t("nav.searchLabel")} placeholder={t("home.heroSearchPlaceholder")}
-            className="h-12 min-w-0 flex-1 rounded-full border border-[var(--line)] bg-white px-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[color:var(--tea)]"
-          />
-          <button className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--tea)] px-6 font-semibold text-white hover:bg-[var(--tea-dark)]">
-            <Search className="h-4 w-4" aria-hidden />{t("home.search")}
-          </button>
-        </form>
+      <section className="hero-shell mx-auto max-w-6xl px-4">
+        <div className="hero-panel relative flex items-center px-6 py-10 sm:px-10 sm:py-12 lg:px-14">
+          <div className="hero-content">
+            <h1 className="font-display max-w-2xl text-[clamp(2.4rem,5vw,4.35rem)] font-bold leading-[1.03] tracking-[-0.045em] text-white">
+              {t("home.heroTitle")}
+            </h1>
+            <form action="/browse" role="search" className="hero-search mt-7 flex max-w-xl gap-2">
+              <input
+                name="q" type="search" aria-label={t("nav.searchLabel")} placeholder={t("home.heroSearchPlaceholder")}
+                className="h-12 flex-1 rounded-xl px-4 text-[15px] text-[var(--ink)] placeholder:text-slate-400"
+              />
+              <button className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--saffron)] px-5 font-semibold transition-colors hover:bg-[#f7c64f] sm:px-6">
+                <Search className="h-4 w-4" aria-hidden />{t("home.search")}
+              </button>
+            </form>
+          </div>
+          <div aria-hidden className="hero-art hidden lg:block">
+            <div className="hero-art-orb">
+              <div className="hero-art-core"><Package className="h-12 w-12" strokeWidth={1.5} /></div>
+            </div>
+            <div className="hero-art-chip hero-art-chip-one"><Smartphone className="h-6 w-6" strokeWidth={1.7} /></div>
+            <div className="hero-art-chip hero-art-chip-two"><Car className="h-6 w-6" strokeWidth={1.7} /></div>
+          </div>
+        </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-6" aria-label={t("home.categories")}>
-        <ul className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:py-12" aria-label={t("home.categories")}>
+        <h2 className="font-display mb-5 text-2xl font-bold sm:text-[1.75rem]">{t("home.categories")}</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
           {categories?.map((c) => {
             const Icon = ICONS[c.icon ?? ""] ?? Package;
             return (
               <li key={c.id}>
-                <Link href={`/browse?category=${c.slug}`} className="flex h-full flex-col items-center gap-2 rounded-xl border border-[var(--line)] bg-white px-2 py-4 text-center text-sm font-medium transition-colors hover:border-[var(--tea)] hover:text-[var(--tea)]">
-                  <Icon className="h-6 w-6" aria-hidden />{i18n.category(c)}
+                <Link href={`/browse?category=${c.slug}`} className="category-card flex h-full flex-col items-center justify-center gap-3 border bg-white px-3 py-4 text-center text-sm font-semibold transition-all hover:text-[var(--tea)]">
+                  <span className="category-card-icon"><Icon className="h-5 w-5" aria-hidden /></span>
+                  <span className="leading-snug">{i18n.category(c)}</span>
                 </Link>
               </li>
             );
@@ -62,9 +75,9 @@ export default async function HomePage() {
 
       <FeaturedRow />
 
-      <section className="mx-auto max-w-6xl px-4 py-6">
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="font-display text-2xl font-bold">{t("home.justListed")}</h2>
+      <section className="mx-auto max-w-6xl px-4 pb-12 pt-3 sm:pb-16">
+        <div className="mb-5 flex items-end justify-between">
+          <h2 className="font-display text-2xl font-bold sm:text-[1.75rem]">{t("home.justListed")}</h2>
           <Link href="/browse" className="text-sm font-medium text-[var(--tea)] hover:underline">{t("home.seeAll")}</Link>
         </div>
         {error ? (

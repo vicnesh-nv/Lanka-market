@@ -37,12 +37,12 @@ export default async function Navbar() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[var(--paper)]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-        <Link href="/" className="font-display text-xl font-bold">
+    <header className="site-header sticky top-0 z-40 border-b backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:gap-5">
+        <Link href="/" className="brand-mark font-display shrink-0 text-xl font-bold sm:text-[1.35rem]">
           Lanka<span className="text-[var(--tea)]">Market</span>
         </Link>
-        <SearchBox className="mx-4 hidden max-w-md flex-1 md:block" placeholder={t("nav.searchPlaceholder")} label={t("nav.searchLabel")} />
+        <SearchBox className="site-search mx-4 hidden max-w-md flex-1 md:block" placeholder={t("nav.searchPlaceholder")} label={t("nav.searchLabel")} />
         <nav className="ml-auto flex items-center gap-2" aria-label={t("nav.main")}>
           <LanguageSwitcher compact />
           {user && <NotificationBell key={unread ?? 0} userId={user.id} initialCount={unread ?? 0} />}
@@ -62,7 +62,7 @@ export default async function Navbar() {
           )}
         </nav>
       </div>
-      <div className="px-4 pb-3 md:hidden"><SearchBox placeholder={t("nav.searchPlaceholder")} label={t("nav.searchLabel")} /></div>
+      <div className="site-search px-4 pb-3 md:hidden"><SearchBox placeholder={t("nav.searchPlaceholder")} label={t("nav.searchLabel")} /></div>
     </header>
     <MobileNav loggedIn={!!user} userId={user?.id ?? null} unreadMessages={unreadMsgs ?? 0} />
     {user && <PushSync userId={user.id} />}

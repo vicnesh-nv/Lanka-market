@@ -31,9 +31,9 @@ export default async function ListingCard({ listing }: { listing: ListingCardDat
     <div className="relative">
       <Link
         href={`/listings/${listing.id}`}
-        className="group block overflow-hidden rounded-xl border border-[var(--line)] bg-white transition-shadow hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--tea)]"
+        className="listing-card group block overflow-hidden border bg-white transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--tea)]"
       >
-        <div className="relative aspect-[4/3] bg-slate-100">
+        <div className="listing-card-image relative aspect-[4/3] overflow-hidden bg-slate-100">
           {first ? (
             <img src={publicImageUrl(first.storage_path)} alt="" loading="lazy" className={`h-full w-full object-cover ${sold ? "opacity-60 grayscale" : ""}`} />
           ) : (
@@ -45,8 +45,8 @@ export default async function ListingCard({ listing }: { listing: ListingCardDat
           {sold && <span className="absolute bottom-2 left-2 rounded-full bg-[var(--ink)] px-2.5 py-0.5 text-xs font-semibold text-white">{t("listing.sold")}</span>}
           {featured && <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-[var(--saffron)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]"><Sparkles className="h-3 w-3" aria-hidden />{t("listing.featured")}</span>}
         </div>
-        <div className="space-y-1 p-3.5">
-          <p className="font-display text-lg font-bold">
+        <div className="space-y-1 p-3.5 sm:p-4">
+          <p className="font-display text-lg font-bold tracking-[-0.025em]">
             {formatLKR(listing.price, locale)}
             {listing.is_negotiable && !sold && <span className="ml-2 font-body text-xs font-medium text-[var(--tea)]">{t("listing.negotiable")}</span>}
           </p>

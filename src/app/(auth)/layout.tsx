@@ -6,7 +6,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   const { t } = await getI18n();
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="hidden flex-col justify-between bg-[var(--tea-dark)] p-12 text-white lg:flex">
+      <aside className="auth-story hidden flex-col justify-between p-12 text-white lg:flex">
         <Link href="/" className="font-display text-2xl font-bold">
           Lanka<span className="text-[var(--saffron)]">Market</span>
         </Link>
@@ -16,9 +16,12 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </div>
         <p className="text-sm text-emerald-100/60">{t("footer.safety")}</p>
       </aside>
-      <main className="relative flex items-center justify-center px-5 py-10">
+      <main className="auth-panel relative flex items-center justify-center px-5 py-10">
+        <Link href="/" className="brand-mark font-display absolute left-5 top-5 text-xl font-bold lg:hidden">
+          Lanka<span className="text-[var(--tea)]">Market</span>
+        </Link>
         <div className="absolute right-4 top-4"><LanguageSwitcher compact /></div>
-        <div className="w-full max-w-sm">{children}</div>
+        <div className="auth-form-card w-full max-w-sm">{children}</div>
       </main>
     </div>
   );

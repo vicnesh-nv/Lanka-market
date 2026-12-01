@@ -88,7 +88,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
         </div>
 
         <aside className="space-y-4 self-start lg:sticky lg:top-24">
-          <div className="space-y-4 rounded-xl border border-[var(--line)] bg-white p-5">
+          <div className="listing-detail-panel space-y-4 border bg-white p-5 sm:p-6">
             {sold && <p role="status" className="rounded-lg bg-[var(--ink)] px-3 py-2 text-center text-sm font-semibold text-white">{t("listing.soldBanner")}</p>}
             {isFeatured && <p className="inline-flex items-center gap-1 rounded-full bg-[var(--saffron)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]"><Sparkles className="h-3 w-3" aria-hidden />{t("listing.featured")}</p>}
             <h1 className="font-display text-2xl font-bold leading-snug">{listing.title}</h1>

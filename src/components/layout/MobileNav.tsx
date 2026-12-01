@@ -29,21 +29,27 @@ export default function MobileNav({ loggedIn, userId, unreadMessages }: { logged
 
   return (
     <nav aria-label={t("nav.mobile")} className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--line)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div className="mx-auto flex max-w-md items-end">
-        <Link href="/" className={item(isActive("/"))} aria-current={isActive("/") ? "page" : undefined}><Home className="h-5 w-5" aria-hidden />{t("nav.home")}</Link>
-        <Link href="/browse" className={item(isActive("/browse"))} aria-current={isActive("/browse") ? "page" : undefined}><Search className="h-5 w-5" aria-hidden />{t("nav.browse")}</Link>
-        <Link href="/listings/new" className="flex flex-1 flex-col items-center gap-0.5 pb-2 text-[11px] font-medium text-slate-700">
-          <span className="-mt-4 flex h-12 w-12 items-center justify-center rounded-full bg-[var(--saffron)] text-[var(--ink)] shadow-md"><Plus className="h-6 w-6" aria-hidden /></span>
+      <div className="mobile-nav-inner mx-auto max-w-md">
+        <div className="mobile-nav-groups flex items-center justify-between">
+          <div className="mobile-nav-group flex justify-around">
+            <Link href="/" className={item(isActive("/"))} aria-current={isActive("/") ? "page" : undefined}><Home className="h-5 w-5" aria-hidden />{t("nav.home")}</Link>
+            <Link href="/browse" className={item(isActive("/browse"))} aria-current={isActive("/browse") ? "page" : undefined}><Search className="h-5 w-5" aria-hidden />{t("nav.browse")}</Link>
+          </div>
+          <div className="mobile-nav-group flex justify-around">
+            {loggedIn && userId ? (
+              <>
+                <ChatsTab userId={userId} initial={unreadMessages} active={isActive("/messages")} cls={item(isActive("/messages"))} />
+                <Link href="/dashboard" className={item(isActive("/dashboard") || isActive("/profile"))}><User className="h-5 w-5" aria-hidden />{t("nav.me")}</Link>
+              </>
+            ) : (
+              <Link href="/login" className={item(isActive("/login"))}><LogIn className="h-5 w-5" aria-hidden />{t("nav.login")}</Link>
+            )}
+          </div>
+        </div>
+        <Link href="/listings/new" className="mobile-sell-tab text-[11px] font-medium text-slate-700">
+          <span className="mobile-sell-button"><Plus className="h-6 w-6" aria-hidden /></span>
           {t("nav.sell")}
         </Link>
-        {loggedIn && userId ? (
-          <>
-            <ChatsTab userId={userId} initial={unreadMessages} active={isActive("/messages")} cls={item(isActive("/messages"))} />
-            <Link href="/dashboard" className={item(isActive("/dashboard") || isActive("/profile"))}><User className="h-5 w-5" aria-hidden />{t("nav.me")}</Link>
-          </>
-        ) : (
-          <Link href="/login" className={item(isActive("/login"))}><LogIn className="h-5 w-5" aria-hidden />{t("nav.login")}</Link>
-        )}
       </div>
     </nav>
   );
